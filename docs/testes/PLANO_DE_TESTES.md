@@ -13,7 +13,7 @@ A suíte `tests/test_musicas.py` usa `TabelaFalsa` que implementa `put_item`, `g
 | DYN-T04 | Pendente | Título vazio/200/201 caracteres |
 | DYN-T05 | Pendente | Artista de 120 e 121 caracteres |
 | DYN-T06 | Automatizado — `test_cadastro_duplicado_nao_apaga_album_antigo` | Cadastro repetido mantém o álbum original |
-| DYN-T07 | Automatizado na suíte unitária e verificado em DynamoDB Local | Percorrer três páginas reaproveitando `proxima_chave` até `null`, com todos os itens presentes uma vez |
+| DYN-T07 | Automatizado na suíte unitária e verificado em DynamoDB Local | O teste unitário verifica o envio da chave da primeira página. A integração percorre três páginas até `null` e confere que cada item aparece uma vez. |
 | DYN-T08 | Pendente | `scan` de tabela vazia |
 | DYN-T09 | Pendente | Serviço offline e tratamento de exceção boto3 |
 | DYN-T10 | Pendente | Comando AWS real exigindo `--aws` e credenciais válidas |

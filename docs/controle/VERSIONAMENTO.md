@@ -5,6 +5,9 @@
 - A CLI aceita `listar --chave-continuacao` e valida o formato da próxima chave antes de abrir a conexão.
 - A especificação, o plano e o diagrama de sequência descrevem o percurso até `proxima_chave: null`.
 - A suíte unitária passou com 8 testes. No DynamoDB Local em memória, a CLI recuperou 5 músicas em páginas de 2, 2 e 1, sem duplicatas, e rejeitou uma chave incompleta. O teste usou dados sintéticos.
+- Checkout 7.0.1 e setup-python 6.3.0 usam Node.js 24. O CI executa os testes unitários com Python 3.12.
+
+A paginação foi verificada localmente no [commit 99317f7](https://github.com/DanieldeAlmeida2024/Dio.Bootcamp.BancoPan.DesafioDynamoDB/commit/99317f79c3112588f4bf6921a5dd0d9585962973). A suíte unitária passou no [CI desse commit](https://github.com/DanieldeAlmeida2024/Dio.Bootcamp.BancoPan.DesafioDynamoDB/actions/runs/48793179437).
 
 ## DYN-DOC v1.0.0 · 11/11/2026
 
