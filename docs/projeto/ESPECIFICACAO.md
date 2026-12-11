@@ -1,6 +1,6 @@
 # Catálogo de músicas DynamoDB — especificação
 
-> **DYN-DOC** · versão 1.0.0 · 11/11/2026 · código `06ee79293492067989f546584654844e11cd4281` · análise estática; execução em DynamoDB não comprovada.
+> **DYN-DOC** · versão 1.1.0 · 11/12/2026 · [histórico de versões](../controle/VERSIONAMENTO.md).
 
 ## Problema e limite
 Laboratório de acesso a dados NoSQL que cadastra, consulta, lista e exclui músicas. O código usa a API `boto3.resource('dynamodb')`, com DynamoDB Local como destino padrão; acessar AWS real exige a opção explícita `--aws`. O exercício preserva exemplos em `src/itemmusic.json`, `src/batchmusic.json` e `src/keyconditions.json`.
@@ -13,11 +13,11 @@ A tabela é `Music` por padrão. Chave particionada `Artist` (HASH) e chave de c
 |---|---|---|---|
 | `cadastrar --artista --titulo [--album]` | `RepositorioMusicas.cadastrar` | `put_item` | Objeto com Artist/SongTitle/AlbumTitle |
 | `consultar --artista --titulo` | `consultar` | `get_item` | Item ou `None` |
-| `excluir --artista --titulo` | `excluir` | `delete_item` | CLI imprime `excluido: true` sem confirmar existência anterior |
-| `listar --limite` | `listar_pagina` | `scan` | itens + próxima chave de continuação |
+| `excluir --artista --titulo` | `excluir` | `delete_item` | `excluido` indica se havia um item para a chave |
+| `listar --limite [--chave-continuacao JSON]` | `listar_pagina` | `scan` | `itens` e `proxima_chave` |
 | `criar-tabela` | recurso DynamoDB | `list_tables/create_table` | Nome da tabela |
 
-`RepositorioMusicas.validar` exige artista e título não vazios após `strip`, limitados a 120 e 200 caracteres respectivamente. O scan aceita limite entre 1 e 100 e usa `ExclusiveStartKey` quando fornecida. A CLI expõe `--limite`, mas **não expõe ainda opção para retomar uma página pela chave**.
+`RepositorioMusicas.validar` exige artista e título não vazios após `strip`, limitados a 120 e 200 caracteres respectivamente. O scan aceita limite entre 1 e 100. A CLI aceita o objeto JSON de `proxima_chave` em `--chave-continuacao`, com os campos `Artist` e `SongTitle` como textos não vazios. O repositório transmite essa chave como `ExclusiveStartKey`. A paginação termina quando `proxima_chave` é `null`.
 
 ## Preparação local
 ```bash
@@ -30,8 +30,8 @@ python -m unittest discover -s tests -v
 ```
 
 ## Decisões e riscos
-- Um `put_item` sem `ConditionExpression` pode sobrescrever item existente. Exigir política explícita antes de produção.
+- O cadastro usa uma condição de escrita para preservar o item já existente com a mesma chave.
 - `scan` percorre a tabela e tem custo crescente; para consultas por artista avaliar `query` e índices apropriados.
-- O fluxo não usa transações; exclusão idempotente significa resposta de sucesso mesmo se o registro não existia.
+- A exclusão de uma chave ausente mantém a tabela e retorna `excluido: false`.
 - `boto3` usa credenciais locais fictícias exclusivamente para DynamoDB Local; nunca versionar chaves AWS reais.
-- Sem CI de integração real nem LocalStack/DynamoDB Local validado nesta revisão.
+- O CI roda a suíte unitária. O plano registra a verificação de paginação em DynamoDB Local.

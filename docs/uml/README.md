@@ -1,6 +1,6 @@
 # Catálogo DynamoDB — UML editável
 
-> **DYN-DOC** · versão 1.0.0 · 11/11/2026 · código `06ee79293492067989f546584654844e11cd4281` · análise estática; execução em DynamoDB não comprovada.
+> **DYN-DOC** · versão 1.1.0 · 11/12/2026 · [histórico de versões](../controle/VERSIONAMENTO.md).
 
 - [Componentes e recursos](01_componentes.puml)
 - [Tabela Music e chave composta](02_modelo_musica.puml)

@@ -17,6 +17,16 @@ python principal.py excluir --artista "Elis" --titulo "Exemplo"
 
 Por padrão os comandos utilizam `http://localhost:8000` com credenciais fictícias locais. **Somente `--aws` conecta à AWS real**, podendo gerar custos. A configuração e a tabela precisam existir para operações de negócio.
 
+## Paginar a listagem
+
+Rode `python principal.py listar --limite 2` e copie o objeto `proxima_chave` da resposta. Use esse objeto em `--chave-continuacao`:
+
+```bash
+python principal.py listar --limite 2 --chave-continuacao '{"Artist":"Elis","SongTitle":"Exemplo"}'
+```
+
+Repita com a chave de cada resposta até receber `"proxima_chave": null`. Use a chave exatamente como foi retornada.
+
 ## Cadastro protegido contra sobrescrita
 
 O comando `cadastrar` recusa uma música que já exista para a mesma combinação `Artist + SongTitle`. Uma gravação condicional do DynamoDB evita que uma segunda execução apague o álbum registrado anteriormente. Para alterar música existente seria necessária uma operação de atualização explícita (não incluída no laboratório).
@@ -169,7 +179,7 @@ aws dynamodb query \
     --expression-attribute-values  '{":v_song":{"S":"Wasting Love"},":v_year":{"S":"1992"} }'
 ```
 
-## Documentação técnica v1.0.0
+## Documentação técnica v1.1.0
 
 - [Especificação e modelo DynamoDB](docs/projeto/ESPECIFICACAO.md)
 - [Diagramas UML](docs/uml/README.md)

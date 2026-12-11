@@ -9,8 +9,12 @@ Repo -> DB : scan(Limit=20)
 DB --> Repo : Items + LastEvaluatedKey
 Repo --> CLI : itens + proxima_chave
 CLI --> Operador : JSON
-note right of Repo
-O adaptador suporta chave de continuação;
-a CLI não recebe página seguinte.
-end note
+loop enquanto proxima_chave estiver presente
+Operador -> CLI : listar --limite 20 --chave-continuacao JSON
+CLI -> Repo : listar_pagina(20, chave_continuacao)
+Repo -> DB : scan(Limit=20, ExclusiveStartKey=chave_continuacao)
+DB --> Repo : Items + LastEvaluatedKey
+Repo --> CLI : itens + proxima_chave
+CLI --> Operador : JSON
+end
 @enduml

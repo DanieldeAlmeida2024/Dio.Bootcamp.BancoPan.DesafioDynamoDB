@@ -1,6 +1,6 @@
 # Plano de testes — catálogo DynamoDB
 
-> **DYN-DOC** · versão 1.0.0 · 11/11/2026 · código `06ee79293492067989f546584654844e11cd4281` · análise estática; execução em DynamoDB não comprovada.
+> **DYN-DOC** · versão 1.1.0 · 11/12/2026 · [histórico de versões](../controle/VERSIONAMENTO.md).
 
 ## Evidência existente
 A suíte `tests/test_musicas.py` usa `TabelaFalsa` que implementa `put_item`, `get_item`, `delete_item` e `scan`. São testes de regras/adaptador **sem serviço DynamoDB**.
@@ -12,12 +12,13 @@ A suíte `tests/test_musicas.py` usa `TabelaFalsa` que implementa `put_item`, `g
 | DYN-T03 | Automatizado — `test_paginacao` | Limite 999 é recusado |
 | DYN-T04 | Pendente | Título vazio/200/201 caracteres |
 | DYN-T05 | Pendente | Artista de 120 e 121 caracteres |
-| DYN-T06 | Pendente | Dois `put_item` com mesma chave: definir sobrescrita/condição |
-| DYN-T07 | Pendente | Recuperar segunda página com `LastEvaluatedKey` real |
+| DYN-T06 | Automatizado — `test_cadastro_duplicado_nao_apaga_album_antigo` | Cadastro repetido mantém o álbum original |
+| DYN-T07 | Automatizado na suíte unitária e verificado em DynamoDB Local | Percorrer três páginas reaproveitando `proxima_chave` até `null`, com todos os itens presentes uma vez |
 | DYN-T08 | Pendente | `scan` de tabela vazia |
 | DYN-T09 | Pendente | Serviço offline e tratamento de exceção boto3 |
 | DYN-T10 | Pendente | Comando AWS real exigindo `--aws` e credenciais válidas |
 | DYN-T11 | Pendente | Resiliência à criação da tabela seguida de uso imediato |
+| DYN-T12 | Automatizado — `test_cli_recusa_chave_invalida_antes_de_criar_recurso` | Rejeitar JSON inválido ou chave fora do contrato com código 2 antes de conectar |
 
 ## Camadas de execução
 1. **Unitário:** `python -m unittest discover -s tests -v`; sem rede.

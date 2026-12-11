@@ -1,5 +1,11 @@
+import json
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+from unittest.mock import patch
+
 from aplicacao.repositorio import RepositorioMusicas, ErroValidacao
+from principal import main
 
 class TabelaFalsa:
     def __init__(self): self.dados = {}
@@ -46,6 +52,42 @@ class TestesMusicas(unittest.TestCase):
 
     def test_paginacao(self):
         with self.assertRaises(ErroValidacao): self.repo.listar_pagina(999)
+
+    def test_cli_reutiliza_chave_da_primeira_pagina_sem_modificar_valores(self):
+        chave = {'Artist': '  Elis', 'SongTitle': 'Canção'}
+        seguinte = {'Artist': 'Outro', 'SongTitle': 'Outra faixa'}
+        with patch('principal.criar_recurso') as recurso:
+            tabela = recurso.return_value.Table.return_value
+            tabela.scan.side_effect = [
+                {'Items': [chave], 'LastEvaluatedKey': chave},
+                {'Items': [seguinte]},
+            ]
+            with patch('sys.argv', ['principal.py', 'listar', '--limite', '1']), \
+                    redirect_stdout(StringIO()) as saida:
+                main()
+            primeira = json.loads(saida.getvalue())
+            self.assertEqual(chave, primeira['proxima_chave'])
+            argumentos = ['principal.py', 'listar', '--limite', '1',
+                          '--chave-continuacao', json.dumps(primeira['proxima_chave'])]
+            with patch('sys.argv', argumentos), redirect_stdout(StringIO()) as saida:
+                main()
+            self.assertEqual({'itens': [seguinte], 'proxima_chave': None}, json.loads(saida.getvalue()))
+            self.assertEqual(2, tabela.scan.call_count)
+            tabela.scan.assert_called_with(Limit=1, ExclusiveStartKey=chave)
+
+    def test_cli_recusa_chave_invalida_antes_de_criar_recurso(self):
+        for texto in ('{', 'null', '[]', '{"Artist":"Elis"}',
+                      '{"Artist":"Elis","SongTitle":42}',
+                      '{"Artist":"Elis","SongTitle":""}',
+                      '{"Artist":"Elis","SongTitle":"Faixa","Extra":"x"}'):
+            with self.subTest(texto=texto), patch('principal.criar_recurso') as recurso, patch(
+                'sys.argv', ['principal.py', 'listar', '--chave-continuacao', texto]
+            ), redirect_stderr(StringIO()) as saida:
+                with self.assertRaises(SystemExit) as erro:
+                    main()
+                self.assertEqual(2, erro.exception.code)
+                self.assertIn('Artist e SongTitle', saida.getvalue())
+                recurso.assert_not_called()
 
     def test_validacoes_de_tipos_e_limites(self):
         for artista, titulo in [(None, 'Faixa'), (42, 'Faixa'), ('Artista', None)]:
