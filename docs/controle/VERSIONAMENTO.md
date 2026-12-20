@@ -1,5 +1,10 @@
 # Versionamento dos documentos DynamoDB
 
+## DYN-DOC v1.1.1 · 20/12/2026
+
+- `criar-tabela` consulta a tabela pelo nome e espera o estado ativo antes de informar disponibilidade.
+- O cenário DYN-T11 cobre tabela nova, existente e criada por outra execução durante a tentativa de criação.
+
 ## DYN-DOC v1.1.0 · 11/12/2026
 
 - A CLI aceita `listar --chave-continuacao` e valida o formato da próxima chave antes de abrir a conexão.

@@ -1,6 +1,6 @@
 # Catálogo de músicas DynamoDB — especificação
 
-> **DYN-DOC** · versão 1.1.0 · 11/12/2026 · [histórico de versões](../controle/VERSIONAMENTO.md).
+> **DYN-DOC** · versão 1.1.1 · 20/12/2026 · [histórico de versões](../controle/VERSIONAMENTO.md).
 
 ## Problema e limite
 Laboratório de acesso a dados NoSQL que cadastra, consulta, lista e exclui músicas. O código usa a API `boto3.resource('dynamodb')`, com DynamoDB Local como destino padrão; acessar AWS real exige a opção explícita `--aws`. O exercício preserva exemplos em `src/itemmusic.json`, `src/batchmusic.json` e `src/keyconditions.json`.
@@ -15,7 +15,7 @@ A tabela é `Music` por padrão. Chave particionada `Artist` (HASH) e chave de c
 | `consultar --artista --titulo` | `consultar` | `get_item` | Item ou `None` |
 | `excluir --artista --titulo` | `excluir` | `delete_item` | `excluido` indica se havia um item para a chave |
 | `listar --limite [--chave-continuacao JSON]` | `listar_pagina` | `scan` | `itens` e `proxima_chave` |
-| `criar-tabela` | recurso DynamoDB | `list_tables/create_table` | Nome da tabela |
+| `criar-tabela` | recurso DynamoDB | `describe_table/create_table` | Confirma o nome quando a tabela fica ativa |
 
 `RepositorioMusicas.validar` exige artista e título não vazios após `strip`, limitados a 120 e 200 caracteres respectivamente. O scan aceita limite entre 1 e 100. A CLI aceita o objeto JSON de `proxima_chave` em `--chave-continuacao`, com os campos `Artist` e `SongTitle` como textos não vazios. O repositório transmite essa chave como `ExclusiveStartKey`. A paginação termina quando `proxima_chave` é `null`.
 

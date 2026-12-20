@@ -25,6 +25,31 @@ def ler_chave_continuacao(texto: str) -> dict:
     return chave
 
 
+def garantir_tabela(recurso, nome):
+    tabela = recurso.Table(nome)
+    erros = recurso.meta.client.exceptions
+    try:
+        tabela.load()
+    except erros.ResourceNotFoundException:
+        try:
+            recurso.create_table(
+                TableName=nome,
+                KeySchema=[
+                    {'AttributeName': 'Artist', 'KeyType': 'HASH'},
+                    {'AttributeName': 'SongTitle', 'KeyType': 'RANGE'},
+                ],
+                AttributeDefinitions=[
+                    {'AttributeName': 'Artist', 'AttributeType': 'S'},
+                    {'AttributeName': 'SongTitle', 'AttributeType': 'S'},
+                ],
+                BillingMode='PAY_PER_REQUEST',
+            )
+        except erros.ResourceInUseException:
+            # Outra execução pode ter criado a tabela após a consulta.
+            pass
+    tabela.wait_until_exists()
+
+
 def main():
     parser = argparse.ArgumentParser(description='Catálogo de músicas DynamoDB')
     parser.add_argument('--aws', action='store_true', help='Conectar AWS real (sujeito a custos)')
@@ -43,8 +68,7 @@ def main():
     args = parser.parse_args()
     recurso = criar_recurso(args.aws, args.endpoint, args.regiao)
     if args.comando == 'criar-tabela':
-        if args.tabela not in recurso.meta.client.list_tables().get('TableNames', []):
-            recurso.create_table(TableName=args.tabela, KeySchema=[{'AttributeName': 'Artist', 'KeyType': 'HASH'}, {'AttributeName': 'SongTitle', 'KeyType': 'RANGE'}], AttributeDefinitions=[{'AttributeName': 'Artist', 'AttributeType': 'S'}, {'AttributeName': 'SongTitle', 'AttributeType': 'S'}], BillingMode='PAY_PER_REQUEST')
+        garantir_tabela(recurso, args.tabela)
         print(f'Tabela disponível: {args.tabela}')
         return
     repo = RepositorioMusicas(recurso.Table(args.tabela))

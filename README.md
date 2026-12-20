@@ -17,6 +17,8 @@ python principal.py excluir --artista "Elis" --titulo "Exemplo"
 
 Por padrão os comandos utilizam `http://localhost:8000` com credenciais fictícias locais. **Somente `--aws` conecta à AWS real**, podendo gerar custos. A configuração e a tabela precisam existir para operações de negócio.
 
+O comando `criar-tabela` só informa que a tabela está disponível após ela ficar ativa. O mesmo comando pode ser repetido para uma tabela existente. Na AWS, a espera consulta a tabela com `dynamodb:DescribeTable`.
+
 ## Paginar a listagem
 
 Rode `python principal.py listar --limite 2` e copie o objeto `proxima_chave` da resposta. Use esse objeto em `--chave-continuacao`:
@@ -179,7 +181,7 @@ aws dynamodb query \
     --expression-attribute-values  '{":v_song":{"S":"Wasting Love"},":v_year":{"S":"1992"} }'
 ```
 
-## Documentação técnica v1.1.0
+## Documentação técnica
 
 - [Especificação e modelo DynamoDB](docs/projeto/ESPECIFICACAO.md)
 - [Diagramas UML](docs/uml/README.md)
