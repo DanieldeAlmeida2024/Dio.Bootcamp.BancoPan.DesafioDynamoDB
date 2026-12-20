@@ -28,6 +28,40 @@ class TabelaFalsa:
 
 class TestesMusicas(unittest.TestCase):
     def setUp(self): self.repo = RepositorioMusicas(TabelaFalsa())
+
+    def test_cli_aguarda_tabela_antes_de_anunciar_disponibilidade(self):
+        class TabelaAusente(Exception):
+            pass
+
+        class TabelaEmUso(Exception):
+            pass
+
+        for caso in ('existente', 'nova', 'criacao_concorrente'):
+            with self.subTest(caso=caso), patch('principal.criar_recurso') as criar:
+                recurso = criar.return_value
+                recurso.meta.client.exceptions.ResourceNotFoundException = TabelaAusente
+                recurso.meta.client.exceptions.ResourceInUseException = TabelaEmUso
+                recurso.meta.client.list_tables.return_value = {
+                    'TableNames': ['MusicTest'] if caso == 'existente' else [],
+                }
+                tabela = recurso.Table.return_value
+                if caso != 'existente':
+                    tabela.load.side_effect = TabelaAusente
+                if caso == 'criacao_concorrente':
+                    recurso.create_table.side_effect = TabelaEmUso
+                saida = StringIO()
+
+                def durante_espera():
+                    self.assertEqual('', saida.getvalue())
+                    tabela.load.assert_called_once_with()
+                    self.assertEqual(caso != 'existente', recurso.create_table.called)
+
+                tabela.wait_until_exists.side_effect = durante_espera
+                with patch('sys.argv', ['principal.py', '--tabela', 'MusicTest', 'criar-tabela']), redirect_stdout(saida):
+                    main()
+                recurso.Table.assert_called_once_with('MusicTest')
+                tabela.wait_until_exists.assert_called_once_with()
+                self.assertEqual('Tabela disponível: MusicTest\n', saida.getvalue())
     def test_crud(self):
         self.repo.cadastrar('Elis', 'Exemplo', 'Disco')
         self.assertEqual('Disco', self.repo.consultar('Elis', 'Exemplo')['AlbumTitle'])

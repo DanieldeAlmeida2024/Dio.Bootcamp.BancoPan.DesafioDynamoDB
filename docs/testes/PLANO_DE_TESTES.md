@@ -1,6 +1,6 @@
 # Plano de testes — catálogo DynamoDB
 
-> **DYN-DOC** · versão 1.1.0 · 11/12/2026 · [histórico de versões](../controle/VERSIONAMENTO.md).
+> **DYN-DOC** · versão 1.1.1 · 20/12/2026 · [histórico de versões](../controle/VERSIONAMENTO.md).
 
 ## Evidência existente
 A suíte `tests/test_musicas.py` usa `TabelaFalsa` que implementa `put_item`, `get_item`, `delete_item` e `scan`. São testes de regras/adaptador **sem serviço DynamoDB**.
@@ -17,7 +17,7 @@ A suíte `tests/test_musicas.py` usa `TabelaFalsa` que implementa `put_item`, `g
 | DYN-T08 | Pendente | `scan` de tabela vazia |
 | DYN-T09 | Pendente | Serviço offline e tratamento de exceção boto3 |
 | DYN-T10 | Pendente | Comando AWS real exigindo `--aws` e credenciais válidas |
-| DYN-T11 | Pendente | Resiliência à criação da tabela seguida de uso imediato |
+| DYN-T11 | Automatizado — `test_cli_aguarda_tabela_antes_de_anunciar_disponibilidade` | Espera pela tabela ativa em criação, reexecução e criação concorrente antes de anunciar disponibilidade. |
 | DYN-T12 | Automatizado — `test_cli_recusa_chave_invalida_antes_de_criar_recurso` | Rejeitar JSON inválido ou chave fora do contrato com código 2 antes de conectar |
 
 ## Camadas de execução
